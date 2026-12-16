@@ -67,13 +67,13 @@ test('fills seven columns and labels every day, today included', () => {
     const b = browser();
     b.respond(forecast());
     assert.equal(b.elements['fc-w0'].textContent, 'M');
-    assert.equal(b.elements['fc-l0'].textContent, '74');
-    assert.equal(b.elements['fc-h0'].textContent, '103');
+    assert.equal(b.elements['fc-l0'].textContent, '74°');
+    assert.equal(b.elements['fc-h0'].textContent, '103°');
     assert.equal(b.elements['fc-p0'].textContent, '0%');
     assert.equal(b.elements['fc-w3'].textContent, 'Th');
     assert.equal(b.elements['fc-p3'].textContent, '45%');
     assert.equal(b.elements['fc-w6'].textContent, 'S');
-    assert.equal(b.elements['fc-h6'].textContent, '93');
+    assert.equal(b.elements['fc-h6'].textContent, '93°');
 });
 
 test('missing days and values show dashes rather than zeroes', () => {
@@ -83,7 +83,7 @@ test('missing days and values show dashes rather than zeroes', () => {
     }));
     assert.equal(b.elements['fc-w0'].textContent, 'M');
     assert.equal(b.elements['fc-l0'].textContent, '--');
-    assert.equal(b.elements['fc-h0'].textContent, '103');
+    assert.equal(b.elements['fc-h0'].textContent, '103°');
     assert.equal(b.elements['fc-p0'].textContent, '0%');
     // A day the provider did not return stays blank rather than borrowing another.
     assert.equal(b.elements['fc-h1'].textContent, '--');
@@ -96,11 +96,11 @@ test('polls every fifteen minutes, retries failures sooner, and keeps the last f
     assert.deepEqual(b.delays, [900000]);
     b.retry();
     b.requests[1].ontimeout();
-    assert.equal(b.elements['fc-h0'].textContent, '103');
+    assert.equal(b.elements['fc-h0'].textContent, '103°');
     assert.deepEqual(b.delays, [900000, 60000]);
     b.retry();
     b.respond(forecast({ issued_at: Date.parse('2026-09-14T15:41:00Z') / 1000, days: forecast().days.map((d) => Object.assign({}, d, { high_f: 80 })) }));
-    assert.equal(b.elements['fc-h0'].textContent, '80');
+    assert.equal(b.elements['fc-h0'].textContent, '80°');
 });
 
 test('rejects malformed payloads and stale out-of-order responses', () => {
@@ -108,14 +108,14 @@ test('rejects malformed payloads and stale out-of-order responses', () => {
     b.respond(forecast());
     b.retry();
     b.respond({ error: 'unavailable' }, 503);
-    assert.equal(b.elements['fc-h0'].textContent, '103');
+    assert.equal(b.elements['fc-h0'].textContent, '103°');
     b.retry();
     b.respond('<html>nope</html>');
-    assert.equal(b.elements['fc-h0'].textContent, '103');
+    assert.equal(b.elements['fc-h0'].textContent, '103°');
     b.retry();
     // An older forecast arriving late must not replace a newer one.
     b.respond(forecast({ issued_at: Date.parse('2026-09-14T15:00:00Z') / 1000, days: forecast().days.map((d) => Object.assign({}, d, { high_f: 1 })) }));
-    assert.equal(b.elements['fc-h0'].textContent, '103');
+    assert.equal(b.elements['fc-h0'].textContent, '103°');
 });
 
 test('uses the dedicated API, a 20-second timeout, and ES5 syntax', () => {

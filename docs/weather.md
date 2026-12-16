@@ -18,8 +18,8 @@ Central Time clock. The weekday and month/day share one line directly above the
 clock. The rain row shows current intensity on the left (`NONE`, `LIGHT`,
 `HEAVY`, etc.) and today's accumulation on the right to two decimal places,
 marked `"` for inches, without a visible title. Wind is centered without a visible
-label. The temperature carries a `°` sign; missing readings show plain dashes, and the
-forecast strip stays unmarked because its seven columns are tight. Temperature
+label. The temperature and the forecast highs and lows carry a `°` sign; missing
+readings show plain dashes. Temperature
 and time stay as large as the forecast strip allows, with width fitting for
 longer readings; the single date line is fitted as one unit so pairs such as
 Wednesday September 30 do not overflow. Lightning is no longer displayed; its API
