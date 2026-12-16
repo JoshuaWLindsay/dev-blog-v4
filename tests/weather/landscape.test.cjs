@@ -65,10 +65,10 @@ test('renders every region of the landscape layout', () => {
     assert.equal(b.elements.clock.textContent, '11:47');
     assert.equal(b.elements.day.textContent, 'Monday');
     assert.equal(b.elements.date.textContent, 'September 14');
-    assert.equal(b.elements.temperature.textContent, '85.4');
+    assert.equal(b.elements.temperature.textContent, '85.4°');
     assert.equal(b.elements.rain.textContent, 'NO RAIN');
-    assert.equal(b.elements['rain-yesterday'].textContent, '0.34');
-    assert.equal(b.elements['rain-today'].textContent, '0.00');
+    assert.equal(b.elements['rain-yesterday'].textContent, '0.34"');
+    assert.equal(b.elements['rain-today'].textContent, '0.00"');
     assert.equal(b.elements.lightning.textContent, 'LIGHTNING');
     assert.equal(b.elements['lightning-count'].textContent, '123');
     assert.equal(b.elements['lightning-distance'].textContent, '25 miles');
@@ -127,11 +127,11 @@ test('keeps readings during failure, warns with a readable age, and recovers', (
     b.respond(weather());
     b.retry();
     b.requests[1].ontimeout();
-    assert.equal(b.elements.temperature.textContent, '85.4');
+    assert.equal(b.elements.temperature.textContent, '85.4°');
     assert.match(b.elements.status.textContent, /out of date/);
     b.retry();
     b.respond(weather({ temperature_f: 99 }));
-    assert.equal(b.elements.temperature.textContent, '99.0');
+    assert.equal(b.elements.temperature.textContent, '99.0°');
     assert.equal(b.elements.status.textContent, '');
     b.advance(301000);
     assert.match(b.elements.status.textContent, /5 minutes ago/);
@@ -155,7 +155,7 @@ test('a request suspended by sleep cannot block recovery or overwrite newer read
     sleeping.status = 200;
     sleeping.responseText = JSON.stringify(weather({ temperature_f: 1 }));
     sleeping.onload();
-    assert.equal(b.elements.temperature.textContent, '80.0');
+    assert.equal(b.elements.temperature.textContent, '80.0°');
 });
 
 test('an older observation arriving on a later poll is ignored', () => {
@@ -163,5 +163,5 @@ test('an older observation arriving on a later poll is ignored', () => {
     b.respond(weather({ temperature_f: 80, observed_at: Date.parse('2026-09-14T17:47:00Z') / 1000 }));
     b.retry();
     b.respond(weather({ temperature_f: 1 }));
-    assert.equal(b.elements.temperature.textContent, '80.0');
+    assert.equal(b.elements.temperature.textContent, '80.0°');
 });

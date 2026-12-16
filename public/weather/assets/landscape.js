@@ -67,11 +67,11 @@
 
     function render(data) {
         var temperature = document.getElementById('temperature');
-        temperature.textContent = valid(data.temperature_f) ? data.temperature_f.toFixed(1) : '--.-';
+        temperature.textContent = valid(data.temperature_f) ? data.temperature_f.toFixed(1) + '°' : '--.-';
         temperature.setAttribute('aria-label', valid(data.temperature_f) ? data.temperature_f.toFixed(1) + ' degrees Fahrenheit' : 'Temperature unavailable');
         put('rain', data.raining === true ? 'RAIN' : data.raining === false ? 'NO RAIN' : '--');
-        put('rain-yesterday', valid(data.rain_yesterday_in) ? data.rain_yesterday_in.toFixed(2) : '--');
-        put('rain-today', valid(data.rain_today_in) ? data.rain_today_in.toFixed(2) : '--');
+        put('rain-yesterday', valid(data.rain_yesterday_in) ? data.rain_yesterday_in.toFixed(2) + '"' : '--');
+        put('rain-today', valid(data.rain_today_in) ? data.rain_today_in.toFixed(2) + '"' : '--');
         // Strikes in the last three hours decide the headline, as rain does above.
         put('lightning', valid(data.lightning_count_3hr) ? (data.lightning_count_3hr > 0 ? 'LIGHTNING' : 'NO LIGHTNING') : '--');
         put('lightning-count', valid(data.lightning_count_3hr) ? String(data.lightning_count_3hr) : '--');

@@ -63,9 +63,9 @@ function weather(extra = {}) {
 test('formats the dashboard with a one-line date and advances the clock without a fetch', () => {
     const b = browser();
     b.respond(weather());
-    assert.equal(b.elements.temperature.textContent, '102.7');
+    assert.equal(b.elements.temperature.textContent, '102.7°');
     assert.equal(b.elements.rain.textContent, 'NONE');
-    assert.equal(b.elements['rain-today'].textContent, '0.00');
+    assert.equal(b.elements['rain-today'].textContent, '0.00"');
     assert.equal(b.elements.wind.textContent, 'WSW 4.7 mph');
     assert.equal(b.elements.clock.textContent, '10:43');
     assert.equal(b.elements.day.textContent, 'Saturday');
@@ -97,11 +97,11 @@ test('keeps readings during failure, warns, retries, and recovers', () => {
     b.respond(weather());
     b.retry();
     b.requests[1].ontimeout();
-    assert.equal(b.elements.temperature.textContent, '102.7');
+    assert.equal(b.elements.temperature.textContent, '102.7°');
     assert.match(b.elements.status.textContent, /out of date/);
     b.retry();
     b.respond(weather({temperature_f: 99}));
-    assert.equal(b.elements.temperature.textContent, '99.0');
+    assert.equal(b.elements.temperature.textContent, '99.0°');
     assert.equal(b.elements.status.textContent, '');
     b.advance(301000);
     assert.match(b.elements.status.textContent, /out of date/);
@@ -146,11 +146,11 @@ test('shows current rain intensity separately from today\'s total, including aft
     const b = browser();
     b.respond(weather({raining: true, rain_intensity: 'HEAVY', rain_today_in: 0.11}));
     assert.equal(b.elements.rain.textContent, 'HEAVY');
-    assert.equal(b.elements['rain-today'].textContent, '0.11');
+    assert.equal(b.elements['rain-today'].textContent, '0.11"');
     b.retry();
     b.respond(weather({rain_today_in: 0.11}));
     assert.equal(b.elements.rain.textContent, 'NONE');
-    assert.equal(b.elements['rain-today'].textContent, '0.11');
+    assert.equal(b.elements['rain-today'].textContent, '0.11"');
 });
 
 test('uses the dedicated API, a 20-second timeout, and ES5 syntax', () => {
@@ -170,7 +170,7 @@ test('a request suspended by sleep cannot block recovery or overwrite newer read
     sleeping.status = 200;
     sleeping.responseText = JSON.stringify(weather({temperature_f: 1}));
     sleeping.onload();
-    assert.equal(b.elements.temperature.textContent, '80.0');
+    assert.equal(b.elements.temperature.textContent, '80.0°');
     assert.equal(b.elements.status.textContent, '');
     assert.equal(b.timers.size, 1);
 });

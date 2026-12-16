@@ -30,6 +30,12 @@ body { font-family: Arial, Helvetica, sans-serif; font-weight: 400; -webkit-text
 .status { position: fixed; top: 0; left: 0; width: 100%; margin: 0; padding: 4px 8px; background: #000; color: #ddd; text-align: center; font-size: 14px; line-height: 1.2; }
 .status:empty { display: none; }
 
+/* Below 7:4 a third of the width is too narrow for the longest state words at 7vh,
+   so size them by width instead. The two sizes meet at 7:4; Safari 12 has no min(). */
+@media (orientation: landscape) and (max-aspect-ratio: 7/4) {
+  .state { font-size: 4vw; }
+}
+
 /* Portrait and very short windows scroll rather than shrink text past reading size. */
 @media (orientation: portrait) {
   .landscape { min-height: 0; }
