@@ -11,6 +11,8 @@
     var months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
     function put(id, value) { document.getElementById(id).textContent = value; }
+    // Small unit drawn after a reading by CSS, so it can be lighter than the digits.
+    function mark(id, value) { document.getElementById(id).setAttribute('data-mark', value); }
     function valid(value) { return typeof value === 'number' && isFinite(value); }
     function pad(value) { return value < 10 ? '0' + value : String(value); }
 
@@ -41,6 +43,7 @@
         var now = new Date();
         var local = centralTime(now);
         put('clock', (local.getUTCHours() % 12 || 12) + ':' + pad(local.getUTCMinutes()));
+        mark('clock', local.getUTCHours() < 12 ? 'A' : 'P');
         put('day', days[local.getUTCDay()]);
         put('date', months[local.getUTCMonth()] + ' ' + local.getUTCDate());
         if (latest) {
@@ -56,7 +59,8 @@
     }
 
     function render(data) {
-        put('temperature', valid(data.temperature_f) ? data.temperature_f.toFixed(1) + '°' : '--.-');
+        put('temperature', valid(data.temperature_f) ? data.temperature_f.toFixed(1) : '--.-');
+        mark('temperature', valid(data.temperature_f) ? '°' : '');
         document.getElementById('temperature').setAttribute('aria-label', valid(data.temperature_f) ? data.temperature_f.toFixed(1) + ' degrees Fahrenheit' : 'Temperature unavailable');
         put('rain', data.rain_intensity || '--');
         put('rain-today', valid(data.rain_today_in) ? data.rain_today_in.toFixed(2) + '"' : '--');

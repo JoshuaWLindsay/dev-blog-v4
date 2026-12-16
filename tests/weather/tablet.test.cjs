@@ -63,17 +63,32 @@ function weather(extra = {}) {
 test('formats the dashboard with a one-line date and advances the clock without a fetch', () => {
     const b = browser();
     b.respond(weather());
-    assert.equal(b.elements.temperature.textContent, '102.7°');
+    assert.equal(b.elements.temperature.textContent, '102.7');
+    assert.equal(b.elements.temperature['data-mark'], '°');
     assert.equal(b.elements.rain.textContent, 'NONE');
     assert.equal(b.elements['rain-today'].textContent, '0.00"');
     assert.equal(b.elements.wind.textContent, 'WSW 4.7 mph');
     assert.equal(b.elements.clock.textContent, '10:43');
+    assert.equal(b.elements.clock['data-mark'], 'A');
     assert.equal(b.elements.day.textContent, 'Saturday');
     assert.equal(b.elements.date.textContent, 'September 12');
     assert.equal(b.elements.status.textContent, '');
     b.advance(60000);
     assert.equal(b.elements.clock.textContent, '10:44');
     assert.equal(b.requests.length, 1);
+});
+
+test('marks the time A before noon and P from noon until midnight', () => {
+    const noon = browser('2026-09-12T16:59:00Z');
+    assert.equal(noon.elements.clock['data-mark'], 'A');
+    noon.advance(60000);
+    assert.equal(noon.elements.clock.textContent, '12:00');
+    assert.equal(noon.elements.clock['data-mark'], 'P');
+    const midnight = browser('2026-09-12T04:59:00Z');
+    assert.equal(midnight.elements.clock['data-mark'], 'P');
+    midnight.advance(60000);
+    assert.equal(midnight.elements.clock.textContent, '12:00');
+    assert.equal(midnight.elements.clock['data-mark'], 'A');
 });
 
 test('Central Time changes correctly at both DST boundaries and midnight', () => {
@@ -97,11 +112,13 @@ test('keeps readings during failure, warns, retries, and recovers', () => {
     b.respond(weather());
     b.retry();
     b.requests[1].ontimeout();
-    assert.equal(b.elements.temperature.textContent, '102.7°');
+    assert.equal(b.elements.temperature.textContent, '102.7');
+    assert.equal(b.elements.temperature['data-mark'], '°');
     assert.match(b.elements.status.textContent, /out of date/);
     b.retry();
     b.respond(weather({temperature_f: 99}));
-    assert.equal(b.elements.temperature.textContent, '99.0°');
+    assert.equal(b.elements.temperature.textContent, '99.0');
+    assert.equal(b.elements.temperature['data-mark'], '°');
     assert.equal(b.elements.status.textContent, '');
     b.advance(301000);
     assert.match(b.elements.status.textContent, /out of date/);
@@ -137,6 +154,7 @@ test('distinguishes missing readings from measured zeroes', () => {
     b.respond(weather({temperature_f: null, raining: null, rain_intensity: null, rain_today_in: null, wind_mph: 0,
         lightning_last_epoch: 0, lightning_distance_miles: null, lightning_count_3hr: 0}));
     assert.equal(b.elements.temperature.textContent, '--.-');
+    assert.equal(b.elements.temperature['data-mark'], '');
     assert.equal(b.elements.rain.textContent, '--');
     assert.equal(b.elements['rain-today'].textContent, '--');
     assert.equal(b.elements.wind.textContent, 'WSW 0.0 mph');
@@ -170,7 +188,8 @@ test('a request suspended by sleep cannot block recovery or overwrite newer read
     sleeping.status = 200;
     sleeping.responseText = JSON.stringify(weather({temperature_f: 1}));
     sleeping.onload();
-    assert.equal(b.elements.temperature.textContent, '80.0°');
+    assert.equal(b.elements.temperature.textContent, '80.0');
+    assert.equal(b.elements.temperature['data-mark'], '°');
     assert.equal(b.elements.status.textContent, '');
     assert.equal(b.timers.size, 1);
 });

@@ -16,6 +16,13 @@
         var element = document.getElementById(id);
         if (element) { element.textContent = value; }
     }
+    // The degree sign is drawn by CSS, so it can be lighter than the digits.
+    function putDegrees(id, value) {
+        var element = document.getElementById(id);
+        if (!element) { return; }
+        element.textContent = valid(value) ? String(value) : '--';
+        element.setAttribute('data-mark', valid(value) ? '°' : '');
+    }
 
     function render() {
         for (var i = 0; i < 7; i += 1) {
@@ -23,8 +30,8 @@
             // Today is labelled like every other column, so the row stays symmetric
             // and its letter sits directly above the weekday on the date line.
             put('fc-w' + i, day && day.weekday ? day.weekday : ' ');
-            put('fc-l' + i, day && valid(day.low_f) ? day.low_f + '°' : '--');
-            put('fc-h' + i, day && valid(day.high_f) ? day.high_f + '°' : '--');
+            putDegrees('fc-l' + i, day && day.low_f);
+            putDegrees('fc-h' + i, day && day.high_f);
             put('fc-p' + i, day && valid(day.precip_percent) ? day.precip_percent + '%' : '--');
         }
     }

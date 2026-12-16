@@ -19,7 +19,9 @@ clock. The rain row shows current intensity on the left (`NONE`, `LIGHT`,
 `HEAVY`, etc.) and today's accumulation on the right to two decimal places,
 marked `"` for inches, without a visible title. Wind is centered without a visible
 label. The temperature and the forecast highs and lows carry a `°` sign; missing
-readings show plain dashes. Temperature
+readings show plain dashes. A small `A` or `P` follows the time. The scripts put
+these marks in a `data-mark` attribute and CSS draws them, so the degree sign can
+be smaller (`.8em`) and about half the stroke of the digits' own sign. Temperature
 and time stay as large as the forecast strip allows, with width fitting for
 longer readings; the single date line is fitted as one unit so pairs such as
 Wednesday September 30 do not overflow. Lightning is no longer displayed; its API
@@ -290,7 +292,7 @@ the top. The middle band puts the temperature on the left and the seven-day
 forecast strip on the right. The bottom band is three panels: rain, wind and
 lightning, each a large state word over a smaller detail row. Rain shows yesterday
 and today's accumulation in inches, marked `"`, and the temperature carries a `°`
-sign; lightning shows time since the last strike,
+sign and the time an `A` or `P`, as on the tablet; lightning shows time since the last strike,
 the three-hour strike count and the last strike's distance.
 
 The page reuses `rapid-wind.js` and `forecast.js` unchanged by reusing their

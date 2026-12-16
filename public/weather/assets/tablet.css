@@ -24,6 +24,12 @@ body { font-family: Arial, Helvetica, sans-serif; font-weight: 400; -webkit-text
 /* Weekday and month/day share one line above the clock, as one fitted unit. */
 .datetime { font-size: 7.5rem; line-height: 1.1; white-space: nowrap; }
 .day { margin-right: .55em; }
+/* Small marks after a reading: degree signs, and A or P after the time. The degree
+   sign is raised so its top stays level with the digits. Zero line height keeps
+   the marks from changing the height of their line. */
+.temperature::after, .forecast-low::after, .forecast-high::after, .clock::after { content: attr(data-mark); line-height: 0; }
+.temperature::after, .forecast-low::after, .forecast-high::after { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", sans-serif; font-size: .8em; font-weight: 100; vertical-align: .18em; }
+.clock::after { font-size: .2em; margin-left: .25em; }
 .status { position: fixed; top: 0; left: 0; width: 100%; margin: 0; padding: 4px 8px; background: #000; color: #ddd; text-align: center; font-size: 14px; line-height: 1.2; }
 .status:empty { display: none; }
 @media (orientation: portrait) and (min-aspect-ratio: 3/4) {

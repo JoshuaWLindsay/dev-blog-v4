@@ -63,9 +63,11 @@ test('renders every region of the landscape layout', () => {
     const b = browser();
     b.respond(weather());
     assert.equal(b.elements.clock.textContent, '11:47');
+    assert.equal(b.elements.clock['data-mark'], 'A');
     assert.equal(b.elements.day.textContent, 'Monday');
     assert.equal(b.elements.date.textContent, 'September 14');
-    assert.equal(b.elements.temperature.textContent, '85.4°');
+    assert.equal(b.elements.temperature.textContent, '85.4');
+    assert.equal(b.elements.temperature['data-mark'], '°');
     assert.equal(b.elements.rain.textContent, 'NO RAIN');
     assert.equal(b.elements['rain-yesterday'].textContent, '0.34"');
     assert.equal(b.elements['rain-today'].textContent, '0.00"');
@@ -74,6 +76,19 @@ test('renders every region of the landscape layout', () => {
     assert.equal(b.elements['lightning-distance'].textContent, '25 miles');
     assert.equal(b.elements['lightning-last'].textContent, '3D');
     assert.equal(b.elements.status.textContent, '');
+});
+
+test('marks the time A before noon and P from noon until midnight', () => {
+    const noon = browser('2026-09-14T16:59:00Z');
+    assert.equal(noon.elements.clock['data-mark'], 'A');
+    noon.advance(60000);
+    assert.equal(noon.elements.clock.textContent, '12:00');
+    assert.equal(noon.elements.clock['data-mark'], 'P');
+    const midnight = browser('2026-09-14T04:59:00Z');
+    assert.equal(midnight.elements.clock['data-mark'], 'P');
+    midnight.advance(60000);
+    assert.equal(midnight.elements.clock.textContent, '12:00');
+    assert.equal(midnight.elements.clock['data-mark'], 'A');
 });
 
 test('compact elapsed covers every scale and a station that has never detected a strike', () => {
@@ -108,6 +123,7 @@ test('missing readings show dashes rather than zeroes', () => {
         lightning_distance_miles: null, lightning_last_epoch: null
     }));
     assert.equal(b.elements.temperature.textContent, '--.-');
+    assert.equal(b.elements.temperature['data-mark'], '');
     assert.equal(b.elements.rain.textContent, '--');
     assert.equal(b.elements['rain-today'].textContent, '--');
     assert.equal(b.elements.lightning.textContent, '--');
@@ -127,11 +143,13 @@ test('keeps readings during failure, warns with a readable age, and recovers', (
     b.respond(weather());
     b.retry();
     b.requests[1].ontimeout();
-    assert.equal(b.elements.temperature.textContent, '85.4°');
+    assert.equal(b.elements.temperature.textContent, '85.4');
+    assert.equal(b.elements.temperature['data-mark'], '°');
     assert.match(b.elements.status.textContent, /out of date/);
     b.retry();
     b.respond(weather({ temperature_f: 99 }));
-    assert.equal(b.elements.temperature.textContent, '99.0°');
+    assert.equal(b.elements.temperature.textContent, '99.0');
+    assert.equal(b.elements.temperature['data-mark'], '°');
     assert.equal(b.elements.status.textContent, '');
     b.advance(301000);
     assert.match(b.elements.status.textContent, /5 minutes ago/);
@@ -155,7 +173,8 @@ test('a request suspended by sleep cannot block recovery or overwrite newer read
     sleeping.status = 200;
     sleeping.responseText = JSON.stringify(weather({ temperature_f: 1 }));
     sleeping.onload();
-    assert.equal(b.elements.temperature.textContent, '80.0°');
+    assert.equal(b.elements.temperature.textContent, '80.0');
+    assert.equal(b.elements.temperature['data-mark'], '°');
 });
 
 test('an older observation arriving on a later poll is ignored', () => {
@@ -163,5 +182,6 @@ test('an older observation arriving on a later poll is ignored', () => {
     b.respond(weather({ temperature_f: 80, observed_at: Date.parse('2026-09-14T17:47:00Z') / 1000 }));
     b.retry();
     b.respond(weather({ temperature_f: 1 }));
-    assert.equal(b.elements.temperature.textContent, '80.0°');
+    assert.equal(b.elements.temperature.textContent, '80.0');
+    assert.equal(b.elements.temperature['data-mark'], '°');
 });

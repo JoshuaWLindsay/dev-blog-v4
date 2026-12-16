@@ -46,7 +46,8 @@ test('main dashboard uses rapid speed and direction without changing other weath
     b.respond('/weather/api/wind', b.wind());
     b.advance(1000);
     assert.equal(b.elements.wind.textContent, 'S 2.1 mph');
-    assert.equal(b.elements.temperature.textContent, '87.1°');
+    assert.equal(b.elements.temperature.textContent, '87.1');
+    assert.equal(b.elements.temperature['data-mark'], '°');
     assert.equal(b.elements.status.textContent, '');
     b.event('online');
     b.respond('/weather/api', b.weather({wind_mph: 9}));
